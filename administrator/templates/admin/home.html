@@ -1,0 +1,455 @@
+{% extends 'root.html' %}
+{% load static %}
+{% block content %}
+<!-- Main content -->
+<section class="content">
+    <!-- Small boxes (Stat box) -->
+    <div class="row">
+        <div class="col-lg-3 col-xs-6">
+            <!-- small box -->
+            <div class="small-box bg-aqua">
+                <div class="inner">
+                    <h3>{{ position_count }}</h3>
+                    <p>No. of Positions</p>
+                </div>
+                <div class="icon">
+                    <i class="fa fa-tasks"></i>
+                </div>
+                <a href="#positions_table" class="small-box-footer">More Info <i class="fa fa-arrow-circle-right"></i></a>
+            </div>
+        </div>
+        <!-- ./col -->
+        <div class="col-lg-3 col-xs-6">
+            <!-- small box -->
+            <div class="small-box bg-green">
+                <div class="inner">
+                    <h3>{{ candidate_count }}</h3>
+                    <p>No. of Candidates</p>
+                </div>
+                <div class="icon">
+                    <i class="fa fa-black-tie"></i>
+                </div>
+                <a href="#candidates_table" class="small-box-footer">More Info <i class="fa fa-arrow-circle-right"></i></a>
+            </div>
+        </div>
+        <!-- ./col -->
+        <div class="col-lg-3 col-xs-6">
+            <!-- small box -->
+            <div class="small-box bg-blue">
+                <div class="inner">
+                    <h3>{{ voters_count }}</h3>
+                    <p>Total Voters</p>
+                </div>
+                <div class="icon">
+                    <i class="fa fa-users"></i>
+                </div>
+                <a href="{% url 'adminViewVoters' %}" class="small-box-footer">More Info <i class="fa fa-arrow-circle-right"></i></a>
+            </div>
+        </div>
+        <!-- ./col -->
+        <div class="col-lg-3 col-xs-6">
+            <!-- small box -->
+            <div class="small-box bg-maroon">
+                <div class="inner">
+                    <h3>{{ voted_voters_count }}</h3>
+                    <p>Voters Voted</p>
+                </div>
+                <div class="icon">
+                    <i class="fa fa-edit"></i>
+                </div>
+                <a href="{% url 'viewVotes' %}" class="small-box-footer">More Info <i class="fa fa-arrow-circle-right"></i></a>
+            </div>
+        </div>
+        <!-- ./col -->
+    </div>
+
+    <!-- #################### NEW POSITIONS SECTION #################### -->
+    <div class="row" id="positions_table">
+        <div class="col-xs-12">
+            <div class="box">
+                <div class="box-header with-border">
+                    <h3 class="box-title">Positions</h3>
+                    <div class="box-tools">
+                        <a href="#addPositionModal" data-toggle="modal" class="btn btn-success btn-sm btn-flat"><i class="fa fa-plus"></i> Add New Position</a>
+                    </div>
+                </div>
+                <div class="box-body">
+                    <table class="table table-bordered table-hover table-striped">
+                        <thead style="background-color: #222D32; color:white;">
+                            <th>Name</th>
+                            <th>Maximum Votes</th>
+                            <th>Action</th>
+                        </thead>
+                        <tbody>
+                            {% for position in positions %}
+                            <tr>
+                                <td>{{ position.name }}</td>
+                                <td>{{ position.max_vote }}</td>
+                                <td>
+                                    <button class='btn btn-primary btn-sm edit_pos btn-flat' data-id='{{ position.id }}'><i class='fa fa-edit'></i> Edit</button>
+                                    <button class='btn btn-danger btn-sm delete_pos btn-flat' data-id='{{ position.id }}'><i class='fa fa-trash'></i> Delete</button>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- #################### NEW CANDIDATES SECTION #################### -->
+    <div class="row" id="candidates_table">
+        <div class="col-xs-12">
+            <div class="box">
+                <div class="box-header with-border">
+                    <h3 class="box-title">Candidates</h3>
+                    <div class="box-tools">
+                        <a href="#addCandidateModal" data-toggle="modal" class="btn btn-success btn-sm btn-flat"><i class="fa fa-plus"></i> Add New Candidate</a>
+                    </div>
+                </div>
+                <div class="box-body">
+                    <table class="table table-bordered table-hover table-striped">
+                        <thead style="background-color: #222D32; color:white;">
+                            <th>Full Name</th>
+                            <th>Position</th>
+                            <th>Avatar</th>
+                            <th>Action</th>
+                        </thead>
+                        <tbody>
+                            {% for candidate in candidates %}
+                            <tr>
+                                <td>{{ candidate.fullname }}</td>
+                                <td>{{ candidate.position }}</td>
+                                <td><img src="/media/{{ candidate.photo }}" width="80" height="80" alt="{{ candidate.fullname }}'s Avatar" class="img img-fluid"></td>
+                                <td>
+                                    <button class='btn btn-primary btn-sm edit_cand btn-flat' data-id='{{ candidate.id }}'><i class='fa fa-edit'></i> Edit</button>
+                                    <button class='btn btn-danger btn-sm delete_cand btn-flat' data-id='{{ candidate.id }}'><i class='fa fa-trash'></i> Delete</button>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+
+    <div class="row">
+        <div class="col-xs-12">
+            <h3>Votes Tally</h3>
+        </div>
+    </div>
+
+    {% for position in positions %}
+    {% if not forloop.counter|divisibleby:2 %}
+    <div class='row'>
+        {% endif %}
+        <div class='col-sm-6'>
+            <div class='box box-solid'>
+                <div class='box-header with-border'>
+                    <h4 class='box-title'><b>{{ position.name }}</b></h4>
+                </div>
+                <div class='box-body'>
+                    <div class='chart'>
+                        <canvas id='{{ position.name|slugify }}' style='height:200px'></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% if forloop.counter|divisibleby:2 %}
+    </div>
+    {% endif %}
+    {% endfor %}
+    {% if positions and not positions|length|divisibleby:2 %}
+    </div>
+    {% endif %}
+</section>
+
+{% endblock content %}
+
+{% block modal %}
+<!-- #################### POSITION MODALS #################### -->
+<!-- Add Position -->
+<div class="modal fade" id="addPositionModal">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">&times;</span></button>
+                <h4 class="modal-title"><b>Add New Position</b></h4>
+            </div>
+            <div class="modal-body">
+                <form class="form-horizontal" method="POST" action="{% url 'viewPositions' %}">
+                    {% csrf_token %}
+                    {% for field in position_form %}
+                    <div class="form-group has-feedback">
+                        <span class="text-danger">{{field.errors}}</span>
+                        {{field.label_tag}}
+                        {{field}}
+                    </div>
+                    {% endfor %}
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-danger btn-flat pull-left" data-dismiss="modal"><i class="fa fa-close"></i> Close</button>
+                <button type="submit" class="btn btn-success btn-flat" name="add"><i class="fa fa-save"></i> Save</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Edit Position -->
+<div class="modal fade" id="editPositionModal">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">&times;</span></button>
+                <h4 class="modal-title"><b>Edit Position</b></h4>
+            </div>
+            <div class="modal-body">
+                <form class="form-horizontal" method="POST" action="{% url 'updatePosition' %}">
+                    {% csrf_token %}
+                    <input type="hidden" class="pos_id" name="id">
+                    <div class="form-group">
+                        <label for="edit_pos_name" class="col-sm-3 control-label">Name</label>
+                        <div class="col-sm-9">
+                            <input type="text" class="form-control" id="edit_pos_name" name="name">
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label for="edit_pos_max_vote" class="col-sm-3 control-label">Maximum Votes</label>
+                        <div class="col-sm-9">
+                            <input type="text" class="form-control" id="edit_pos_max_vote" name="max_vote">
+                        </div>
+                    </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-danger btn-flat pull-left" data-dismiss="modal"><i class="fa fa-close"></i> Close</button>
+                <button type="submit" class="btn btn-success btn-flat" name="edit"><i class="fa fa-check-square-o"></i> Update</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Delete Position -->
+<div class="modal fade" id="deletePositionModal">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">&times;</span></button>
+                <h4 class="modal-title"><b>Deleting...</b></h4>
+            </div>
+            <div class="modal-body">
+                <form class="form-horizontal" method="POST" action="{% url 'deletePosition' %}">
+                    <input type="hidden" class="pos_id" name="id">
+                    {% csrf_token %}
+                    <div class="text-center">
+                        <p>DELETE POSITION</p>
+                        <h2 class="bold pos_name"></h2>
+                    </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-default btn-flat pull-left" data-dismiss="modal"><i class="fa fa-close"></i> Close</button>
+                <button type="submit" class="btn btn-danger btn-flat" name="delete"><i class="fa fa-trash"></i> Delete</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+<!-- #################### CANDIDATE MODALS #################### -->
+<!-- Add Candidate -->
+<div class="modal fade" id="addCandidateModal">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">&times;</span></button>
+                <h4 class="modal-title"><b>Add New Candidate</b></h4>
+            </div>
+            <div class="modal-body">
+                <form class="form-horizontal" enctype="multipart/form-data" method="POST" action="{% url 'viewCandidates' %}">
+                    {% csrf_token %}
+                    {% for field in candidate_form %}
+                    <div class="form-group has-feedback">
+                        <span class="text-danger">{{field.errors}}</span>
+                        {{field.label_tag}}
+                        {{field}}
+                    </div>
+                    {% endfor %}
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-danger btn-flat pull-left" data-dismiss="modal"><i class="fa fa-close"></i> Close</button>
+                <button type="submit" class="btn btn-success btn-flat" name="add"><i class="fa fa-save"></i> Save</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Edit Candidate -->
+<div class="modal fade" id="editCandidateModal">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">&times;</span></button>
+                <h4 class="modal-title"><b>Edit Candidate</b></h4>
+            </div>
+            <div class="modal-body">
+                <form class="form-horizontal" enctype="multipart/form-data" method="POST" action="{% url 'updateCandidate' %}">
+                    {% csrf_token %}
+                    <input type="hidden" class="cand_id" name="id">
+                    <div class="cand_form_display">
+                        <!-- Candidate form will be loaded here by AJAX -->
+                    </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-danger btn-flat pull-left" data-dismiss="modal"><i class="fa fa-close"></i> Close</button>
+                <button type="submit" class="btn btn-success btn-flat" name="edit"><i class="fa fa-check-square-o"></i> Update</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Delete Candidate -->
+<div class="modal fade" id="deleteCandidateModal">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">&times;</span></button>
+                <h4 class="modal-title"><b>Deleting...</b></h4>
+            </div>
+            <div class="modal-body">
+                <form class="form-horizontal" method="POST" action="{% url 'deleteCandidate' %}">
+                    <input type="hidden" class="cand_id" name="id">
+                    {% csrf_token %}
+                    <div class="text-center">
+                        <p>DELETE CANDIDATE</p>
+                        <h2 class="bold cand_name"></h2>
+                    </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-default btn-flat pull-left" data-dismiss="modal"><i class="fa fa-close"></i> Close</button>
+                <button type="submit" class="btn btn-danger btn-flat" name="delete"><i class="fa fa-trash"></i> Delete</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% endblock modal %}
+
+{% block custom_js %}
+<script src="{% static 'bower_components/chart.js/Chart.js' %}"></script>
+<script src="{% static 'bower_components/chart.js/Chart.HorizontalBar.js' %}"></script>
+
+{% for key, value in chart_data.items %}
+<script>
+    $(function() {
+        var barChartCanvas = $('#' + '{{ key|slugify }}').get(0).getContext('2d')
+        var barChart = new Chart(barChartCanvas)
+        var barChartData = {
+            labels: {{ value.candidates|safe }},
+            datasets: [{
+                label: 'Votes',
+                fillColor: 'rgba(60,141,188,0.9)',
+                strokeColor: 'rgba(60,141,188,0.8)',
+                pointColor: '#3b8bba',
+                pointStrokeColor: 'rgba(60,141,188,1)',
+                pointHighlightFill: '#fff',
+                pointHighlightStroke: 'rgba(60,141,188,1)',
+                data: {{ value.votes|safe }}
+            }]
+        }
+        var barChartOptions = {
+            scaleBeginAtZero: true,
+            scaleShowGridLines: true,
+            scaleGridLineColor: 'rgba(0,0,0,.05)',
+            scaleGridLineWidth: 1,
+            scaleShowHorizontalLines: true,
+            scaleShowVerticalLines: true,
+            barShowStroke: true,
+            barStrokeWidth: 2,
+            barValueSpacing: 5,
+            barDatasetSpacing: 1,
+            responsive: true,
+            maintainAspectRatio: true
+        }
+        barChartOptions.datasetFill = false
+        var myChart = barChart.HorizontalBar(barChartData, barChartOptions)
+    });
+</script>
+{% endfor %}
+
+<script>
+$(function() {
+    // ### POSITION JAVASCRIPT ###
+    $(document).on('click', '.edit_pos', function(e) {
+        e.preventDefault();
+        $('#editPositionModal').modal('show');
+        var id = $(this).data('id');
+        getPositionRow(id);
+    });
+
+    $(document).on('click', '.delete_pos', function(e) {
+        e.preventDefault();
+        $('#deletePositionModal').modal('show');
+        var id = $(this).data('id');
+        getPositionRow(id);
+    });
+
+    // ### CANDIDATE JAVASCRIPT ###
+    $(document).on('click', '.edit_cand', function(e) {
+        e.preventDefault();
+        $('#editCandidateModal').modal('show');
+        var id = $(this).data('id');
+        getCandidateRow(id);
+    });
+
+    $(document).on('click', '.delete_cand', function(e) {
+        e.preventDefault();
+        $('#deleteCandidateModal').modal('show');
+        var id = $(this).data('id');
+        getCandidateRow(id);
+    });
+});
+
+function getPositionRow(id) {
+    $.ajax({
+        type: 'GET',
+        url: '{% url "viewPosition" %}',
+        data: { id: id },
+        dataType: 'json',
+        success: function(response) {
+            $('.pos_id').val(response.id);
+            $('#edit_pos_name').val(response.name);
+            $('#edit_pos_max_vote').val(response.max_vote);
+            $('.pos_name').html(response.name);
+        }
+    });
+}
+
+function getCandidateRow(id) {
+    $.ajax({
+        type: 'GET',
+        url: '{% url "viewCandidate" %}',
+        data: { id: id },
+        dataType: 'json',
+        success: function(response) {
+            $('.cand_id').val(id);
+            $('.cand_form_display').html(response.form);
+            $('.cand_name').html(response.fullname);
+        }
+    });
+}
+</script>
+{% endblock custom_js %}
